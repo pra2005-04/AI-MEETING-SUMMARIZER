@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard - Meeting Summarizer AI</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#0f172a;
+    color:white;
+}
+
+.navbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:20px 40px;
+    background:#020617;
+}
+
+.navbar h2{
+    margin:0;
+}
+
+.logout-btn{
+    padding:8px 15px;
+    background:#ef4444;
+    border:none;
+    color:white;
+    cursor:pointer;
+}
+
+.container{
+    padding:40px;
+    max-width:700px;
+    margin:auto;
+}
+
+.card{
+    background:#1e293b;
+    padding:30px;
+    border-radius:12px;
+}
+
+input, select, button{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+}
+
+button{
+    background:#38bdf8;
+    border:none;
+    color:white;
+    cursor:pointer;
+}
+
+button:disabled{
+    opacity:0.6;
+    cursor:not-allowed;
+}
+
+.result{
+    margin-top:20px;
+    background:#0f172a;
+    padding:15px;
+    border-radius:8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <h2>Dashboard</h2>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+</div>
+
+<div class="container">
+    <div class="card">
+        <h3>Upload Meeting Audio</h3>
+
+        <input type="file" id="audioFile" accept="audio/*">
+        <select id="language">
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+            <option value="mr">Marathi</option>
+        </select>
+
+        <button id="summarizeBtn">Summarize</button>
+
+        <div id="result" class="result"></div>
+    </div>
+</div>
+
+<script>
+const API_URL = "http://127.0.0.1:8000";
+const token = localStorage.getItem("token");
+
+if (!token) {
+    window.location.href = "/ui/login.html";
+}
+
+const summarizeBtn = document.getElementById("summarizeBtn");
+const fileInput = document.getElementById("audioFile");
+const resultDiv = document.getElementById("result");
+const languageSelect = document.getElementById("language");
+
+summarizeBtn.addEventListener("click", async () => {
+
+    if (!fileInput.files.length) {
+        alert("Please select an audio file");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", fileInput.files[0]);
+    formData.append("language", languageSelect.value);
+
+    summarizeBtn.disabled = true;
+    summarizeBtn.innerText = "Processing...";
+    resultDiv.innerHTML = "";
+
+    try {
+        const response = await fetch(`${API_URL}/summarize/`, {
+            method: "POST",
+            headers: {
+                "Authorization": "Bearer " + token
+            },
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            resultDiv.innerHTML = `
+                <h4>Transcript:</h4>
+                <p>${data.transcript}</p>
+                <h4>Summary:</h4>
+                <p>${data.summary}</p>
+            `;
+        } else {
+            if (response.status === 401) {
+                localStorage.clear();
+                window.location.href = "/ui/login.html";
+            } else {
+                resultDiv.innerHTML = "Error: " + data.detail;
+            }
+        }
+
+    } catch (error) {
+        resultDiv.innerHTML = "Server not reachable.";
+    }
+
+    summarizeBtn.disabled = false;
+    summarizeBtn.innerText = "Summarize";
+});
+
+function logout(){
+    localStorage.clear();
+    window.location.href = "/ui/login.html";
+}
+</script>
+
+</body>
+</html>

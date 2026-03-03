@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Panel</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#0f172a;
+    color:white;
+}
+
+.container{
+    padding:40px;
+}
+
+h2{
+    margin-bottom:20px;
+}
+
+.topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+button{
+    padding:8px 15px;
+    background:#38bdf8;
+    border:none;
+    cursor:pointer;
+    color:white;
+    font-weight:bold;
+}
+
+button:hover{
+    opacity:0.9;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:#1e293b;
+}
+
+th, td{
+    padding:12px;
+    border-bottom:1px solid #334155;
+    text-align:left;
+}
+
+th{
+    background:#020617;
+}
+
+.empty{
+    padding:20px;
+    text-align:center;
+    color:#94a3b8;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="topbar">
+    <h2>Admin Panel</h2>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Email</th>
+<th>Role</th>
+<th>Created At</th>
+</tr>
+</thead>
+
+<tbody id="usersTable">
+<tr>
+<td colspan="3" class="empty">Loading users...</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+
+<script src="js/admin.js"></script>
+
+</body>
+</html>
